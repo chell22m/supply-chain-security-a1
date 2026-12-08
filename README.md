@@ -5,7 +5,7 @@ A Python-based utility built to monitor and verify software supply chain artifac
 ## Usage
 
 ```bash
-usage: main.py [-h] [-d] [-c] [--inclusion INCLUSION] [--artifact ARTIFACT] [--consistency] [--tree-id TREE_ID] [--tree-size TREE_SIZE] [--root-hash ROOT_HASH]
+usage: rekor-verify [-h] [-d] [-c] [--inclusion INCLUSION] [--artifact ARTIFACT] [--consistency] [--tree-id TREE_ID] [--tree-size TREE_SIZE] [--root-hash ROOT_HASH]
 ```
 
 #### Examples:
@@ -19,19 +19,19 @@ cosign sign-blob artifact.md --bundle artifact.bundle
 To verify that your log index is present in Rekor.
 
 ```
-main.py --inclusion \<logIndex> --artifact artifact.md
+rekor-verify --inclusion \<logIndex> --artifact artifact.md
 ```
 
 To fetch and store the latest checkpoint.
 
 ```
-main.py -c
+rekor-verify -c
 ```
 
 To verify the consistency of the log between two stages.
 
 ```
-main.py --consistency --tree-id <> --tree-size <> --root-hash <>
+rekor-verify --consistency --tree-id <> --tree-size <> --root-hash <>
 ```
 
 ## Installation
@@ -70,14 +70,13 @@ Linting, typing, and security policies are enforced across the codebase using th
 poetry run ruff format --check
 
 # linter
-poetry run ruff check
+poetry run ruff check src tests
 
 # mypy
-poetry run mypy main.py merkle_proof.py util.py 
+poetry run mypy src tests
 
 # bandit
-poetry run bandit -c pyproject.toml -r . 
+poetry run bandit -c pyproject.toml -r src
 ```
 
 [Contribution guidelines for this project](CONTRIBUTING.md)
-

@@ -1,6 +1,7 @@
-import os
 import pytest
-import main
+
+from supply_chain_security_a1 import main
+
 
 def test_function_get_latest_checkpoint():
     try:

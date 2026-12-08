@@ -23,10 +23,10 @@ poetry run ruff format --check
 poetry run ruff check
 
 # mypy
-poetry run mypy main.py merkle_proof.py util.py 
+poetry run mypy src tests
 
 # bandit
-poetry run bandit -c pyproject.toml -r . 
+poetry run bandit -c pyproject.toml -r src
 ```
 
 ## Pull Request Guidelines
@@ -34,4 +34,3 @@ poetry run bandit -c pyproject.toml -r .
 * **Keep PRs focused:** Fix one bug or add one feature per PR.
 * **Update the README:** If you alter execution commands or add configuration variables, ensure documentation matches.
 * **Be responsive:** Engage with the maintainers during code reviews to finalize revisions.
-

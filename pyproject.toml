@@ -1,23 +1,30 @@
 [project]
 name = "supply-chain-security-a1"
-version = "0.1.0"
-description = "sign release artifacts with cosign and verify with rekor."
-authors = [
-    {name = "chell22m",email = "chell22m@mtholyoke.edu"}
-]
+version = "0.2.0"
+description = "Verify Sigstore-signed artifacts against the Rekor transparency log."
+authors = [{ name = "mc6440", email = "mc6440@nyu.edu" }]
+maintainers = [{ name = "mc6440", email = "mc6440@nyu.edu" }]
 license = "MIT"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.11,<4"
+keywords = ["sigstore", "rekor", "cosign", "supply-chain", "security"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Operating System :: OS Independent",
+    "Topic :: Security",
+]
 dependencies = [
     "cryptography (==43.0.3)",
-    "keyring (==25.7.0)",
-    "requests (==2.34.2)",
-    "requests-toolbelt (==1.0.0)",
-    "urllib3 (==2.8.0)",
-    "pre-commit (>=4.7.0,<5.0.0)",
-    "pytest (>=9.1.1,<10.0.0)"
+    "requests (>=2.32.0,<3.0.0)",
 ]
 
+[project.urls]
+Homepage = "https://github.com/chell22m/supply-chain-security-a1"
+Repository = "https://github.com/chell22m/supply-chain-security-a1"
+
+[project.scripts]
+rekor-verify = "supply_chain_security_a1.main:main"
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
@@ -28,10 +35,13 @@ dev = [
     "ruff (>=0.17.1,<0.18.0)",
     "mypy (>=2.4.0,<3.0.0)",
     "bandit (>=1.9.4,<2.0.0)",
-    "pytest-cov (>=7.1.0,<8.0.0)"
+    "pytest-cov (>=7.1.0,<8.0.0)",
+    "pre-commit (>=4.7.0,<5.0.0)",
+    "pytest (>=9.1.1,<10.0.0)",
+    "cyclonedx-bom (>=9.0.2,<10.0.0)",
 ]
 types = [
-    "types-requests (>=2.33.0.20261006,<3.0.0.0)"
+    "types-requests (>=2.33.0.20261006,<3.0.0.0)",
 ]
 
 [tool.ruff]
@@ -47,3 +57,20 @@ ignore_missing_imports = true
 
 [tool.bandit]
 exclude_dirs = ["venv"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+# ---------------------------------------------------------------------------
+# TEMPORARY FIX: copy of [project] metadata for `cyclonedx-py poetry`, which
+# only reads the legacy [tool.poetry] table.
+# Can be removed once cyclonedx-py supports PEP 621 format!
+# ---------------------------------------------------------------------------
+[tool.poetry]
+name = "supply-chain-security-a1"
+version = "0.2.0"
+description = "Verify Sigstore-signed artifacts against the Rekor transparency log."
+
+[tool.poetry.dependencies]
+cryptography = "==43.0.3"
+requests = ">=2.32.0,<3.0.0"

@@ -6,13 +6,13 @@ from urllib.parse import urljoin
 
 import requests
 
-from merkle_proof import (
+from supply_chain_security_a1.merkle_proof import (
     DefaultHasher,
     compute_leaf_hash,
     verify_consistency,
     verify_inclusion,
 )
-from util import extract_public_key, verify_artifact_signature
+from supply_chain_security_a1.util import extract_public_key, verify_artifact_signature
 
 REKOR_BASE_URL = "https://rekor.sigstore.dev"
 
