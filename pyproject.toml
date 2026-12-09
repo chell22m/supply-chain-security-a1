@@ -1,6 +1,6 @@
 [project]
 name = "supply-chain-security-a1"
-version = "0.2.0"
+version = "0.2.1"
 description = "Verify Sigstore-signed artifacts against the Rekor transparency log."
 authors = [{ name = "mc6440", email = "mc6440@nyu.edu" }]
 maintainers = [{ name = "mc6440", email = "mc6440@nyu.edu" }]
@@ -68,7 +68,7 @@ testpaths = ["tests"]
 # ---------------------------------------------------------------------------
 [tool.poetry]
 name = "supply-chain-security-a1"
-version = "0.2.0"
+version = "0.2.1"
 description = "Verify Sigstore-signed artifacts against the Rekor transparency log."
 
 [tool.poetry.dependencies]
