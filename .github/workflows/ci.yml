@@ -44,3 +44,34 @@ jobs:
       # Code formatting
       - name: Formatting check (ruff format)
         run: poetry run ruff format --check --diff ${{ env.SRC_DIR }} ${{ env.TEST_DIR }}
+
+  # ---------------------------------------------------------------------------
+  # 2: Lint Checks: Run linting tools like ruff, flake8, pylint, etc.
+  # ---------------------------------------------------------------------------
+  validate-linting-and-type-checks:
+    name: Check linting via ruff and type checks via mypy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Install Poetry
+        run: pipx install poetry
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: poetry
+
+      - name: Install dependencies (incl. dev group)
+        run: poetry install --no-interaction
+
+      # Linting
+      - name: Lint (ruff check)
+        run: poetry run ruff check --output-format=github ${{ env.SRC_DIR }} ${{ env.TEST_DIR }}
+
+      # Type checks
+      - name: Type check (mypy)
+        run: poetry run mypy ${{ env.SRC_DIR }}
