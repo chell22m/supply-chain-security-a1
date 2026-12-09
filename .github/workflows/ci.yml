@@ -75,3 +75,30 @@ jobs:
       # Type checks
       - name: Type check (mypy)
         run: poetry run mypy ${{ env.SRC_DIR }}
+
+  # ---------------------------------------------------------------------------
+  # 3: SAST: Use bandit to scan for vulnerabilities
+  # ---------------------------------------------------------------------------
+  vulnerability-scan:
+    name: Vulnerability scanning via bandit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Install Poetry
+        run: pipx install poetry
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: poetry
+
+      - name: Install dependencies (incl. dev group)
+        run: poetry install --no-interaction
+
+      # SAST
+      - name: SAST (bandit)
+        run: poetry run bandit -c pyproject.toml -r ${{ env.SRC_DIR }}
