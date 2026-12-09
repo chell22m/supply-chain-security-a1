@@ -1,5 +1,3 @@
-import pytest
-
 from supply_chain_security_a1 import main
 
 
@@ -50,8 +48,8 @@ def test_function_consistency():
 
 def test_function_consistency_debug():
     params = {
-    "treeID": "1193050959916656506",
-       "treeSize": 5114308,
+        "treeID": "1193050959916656506",
+        "treeSize": 5114308,
         "rootHash": "aa9f28964e1205576a05cbc6b66222124142b9fb15d803f55d8cbb1d74e766d7",
     }
     result = main.consistency(params, debug=True)
