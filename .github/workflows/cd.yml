@@ -1,0 +1,115 @@
+name: CD
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.11"
+
+jobs:
+  release:
+    name: Build, SBOM, Attest & Release (tagged version)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write       # permit actions to create the GitHub release and upload assets.
+      id-token: write       # permit actions to fetch an OpenID Connect (OIDC) token.
+      attestations: write   # permit actions to to generate an artifact attestation for this build.
+
+    steps:
+      - name: Check out code at the tag
+        uses: actions/checkout@v4
+
+      - name: Install Poetry
+        run: pipx install poetry
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: poetry
+
+      - name: Install dependencies
+        run: poetry install --no-interaction
+
+      # 0. Pre-check
+      # This happens frequently in practice when the git tag is pushed
+      # but the version was not updated in pyproject.toml. This check
+      # is to ensure any mismatch is flagged.
+      - name: Validate any tag mismatch
+        id: version
+        run: |
+          PKG_VERSION="$(poetry version --short)"
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          echo "pyproject.toml version: $PKG_VERSION"
+          echo "tag version:            $TAG_VERSION"
+          if [ "$PKG_VERSION" != "$TAG_VERSION" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match pyproject.toml version $PKG_VERSION"
+            exit 1
+          fi
+          echo "version=$PKG_VERSION" >> "$GITHUB_OUTPUT"
+
+      # 1. Build
+      - name: Build wheel
+        run: poetry build
+
+      - name: Find the wheel
+        id: wheel
+        run: |
+          WHEEL="$(ls dist/*.whl)"
+          echo "Built: $WHEEL"
+          echo "path=$WHEEL" >> "$GITHUB_OUTPUT"
+
+      # 2. Generte CycloneDX SBOM
+      - name: Generate CycloneDX SBOM
+        run: >
+          poetry run cyclonedx-py poetry
+          --only main
+          --mc-type library
+          -o sbom.cdx.json
+
+      # 3. Attest SBOM to the wheel with Sigstore signing via GitHub OIDC
+      - name: Attest SBOM
+        id: attest
+        uses: actions/attest-sbom@v2
+        with:
+          subject-path: ${{ steps.wheel.outputs.path }}
+          sbom-path: sbom.cdx.json
+
+      - name: Copy attestation bundle
+        run: cp "${{ steps.attest.outputs.bundle-path }}" sbom.attestation.bundle.json
+
+      # 4. Upload results to GitHub as workflow artifacts
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ steps.version.outputs.version }}
+          path: dist/
+          retention-days: 30
+
+      - name: Upload SBOM and attestation
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom-${{ steps.version.outputs.version }}
+          path: |
+            sbom.cdx.json
+            sbom.attestation.bundle.json
+          retention-days: 30
+
+      # 5. Publish new tagged GitHub release with the wheel, SBOM
+      #    and attestation bundle
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            dist/*
+            sbom.cdx.json
+            sbom.attestation.bundle.json
