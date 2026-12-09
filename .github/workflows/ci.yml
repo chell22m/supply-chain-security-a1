@@ -102,3 +102,23 @@ jobs:
       # SAST
       - name: SAST (bandit)
         run: poetry run bandit -c pyproject.toml -r ${{ env.SRC_DIR }}
+
+  # ---------------------------------------------------------------------------
+  # 4: Secret Scanning: Integrate trufflehog to detect secrets in pushed changes.
+  # ---------------------------------------------------------------------------
+  secret-scan:
+    name: Secret scanning via trufflehog
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out code (full history)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Scan PR commits for secrets
+        uses: trufflesecurity/trufflehog@v3.88.0
+        with:
+          base: ${{ github.event.pull_request.base.sha }}
+          head: ${{ github.event.pull_request.head.sha }}
+          extra_args: --results=verified,unknown
