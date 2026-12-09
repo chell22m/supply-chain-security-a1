@@ -1,0 +1,174 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.11"
+  SRC_DIR: src
+  TEST_DIR: tests
+  PACKAGE: supply_chain_security_a1
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # 1: Code Formatting Checks: Run tools like ruff, black etc.
+  # ---------------------------------------------------------------------------
+  validate-code-format:
+    name: Check code format with ruff
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Install Poetry
+        run: pipx install poetry
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: poetry
+
+      - name: Install dependencies (incl. dev group)
+        run: poetry install --no-interaction
+
+      # Code formatting
+      - name: Formatting check (ruff format)
+        run: poetry run ruff format --check --diff ${{ env.SRC_DIR }} ${{ env.TEST_DIR }}
+
+  # ---------------------------------------------------------------------------
+  # 2: Lint Checks: Run linting tools like ruff, flake8, pylint, etc.
+  # ---------------------------------------------------------------------------
+  validate-linting-and-type-checks:
+    name: Check linting via ruff and type checks via mypy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Install Poetry
+        run: pipx install poetry
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: poetry
+
+      - name: Install dependencies (incl. dev group)
+        run: poetry install --no-interaction
+
+      # Linting
+      - name: Lint (ruff check)
+        run: poetry run ruff check --output-format=github ${{ env.SRC_DIR }} ${{ env.TEST_DIR }}
+
+      # Type checks
+      - name: Type check (mypy)
+        run: poetry run mypy ${{ env.SRC_DIR }}
+
+  # ---------------------------------------------------------------------------
+  # 3: SAST: Use bandit to scan for vulnerabilities
+  # ---------------------------------------------------------------------------
+  vulnerability-scan:
+    name: Vulnerability scanning via bandit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Install Poetry
+        run: pipx install poetry
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: poetry
+
+      - name: Install dependencies (incl. dev group)
+        run: poetry install --no-interaction
+
+      # SAST
+      - name: SAST (bandit)
+        run: poetry run bandit -c pyproject.toml -r ${{ env.SRC_DIR }}
+
+  # ---------------------------------------------------------------------------
+  # 4: Secret Scanning: Integrate trufflehog to detect secrets in pushed changes.
+  # ---------------------------------------------------------------------------
+  secret-scan:
+    name: Secret scanning via trufflehog
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out code (full history)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Scan PR commits for secrets
+        uses: trufflesecurity/trufflehog@v3.88.0
+        with:
+          base: ${{ github.event.pull_request.base.sha }}
+          head: ${{ github.event.pull_request.head.sha }}
+          extra_args: --results=verified,unknown
+
+  # ---------------------------------------------------------------------------
+  # 5: Testing and Coverage: Use pytest to run tests and generate a code
+  #    coverage report.
+  # ---------------------------------------------------------------------------
+  test:
+    name: Tests & Coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Install Poetry
+        run: pipx install poetry
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: poetry
+
+      - name: Install dependencies (incl. dev group)
+        run: poetry install --no-interaction
+
+      - name: Run tests with coverage
+        run: >
+          poetry run pytest
+          --cov=${{ env.PACKAGE }}
+          --cov-report=term-missing
+          --cov-report=xml:coverage.xml
+          --cov-report=html:htmlcov
+
+      - name: Add coverage summary to the run page
+        if: always()
+        run: |
+          echo '## Coverage' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          poetry run coverage report >> "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: |
+            coverage.xml
+            htmlcov/
+          retention-days: 14
