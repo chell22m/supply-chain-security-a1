@@ -1,5 +1,7 @@
 # Software Supply Chain Security - Rekor Monitor
 
+[![CI](https://github.com/chell22m/supply-chain-security-a1/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/chell22m/supply-chain-security-a1/actions/workflows/ci.yml)
+
 A Python-based utility built to monitor and verify software supply chain artifacts using a Rekor log / transparency ledger framework.
 
 ## Usage
