@@ -2,7 +2,6 @@ import pytest
 
 from supply_chain_security_a1 import main
 
-
 # Rekor rotated its log shard: tree 1193050959916656506 is now inactive, so the
 # hardcoded checkpoint can no longer be proven consistent with the latest
 # (active) tree. Re-enable once consistency() handles inactiveShards or the
