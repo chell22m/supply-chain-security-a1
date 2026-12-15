@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/chell22m/supply-chain-security-a1/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/chell22m/supply-chain-security-a1/actions/workflows/ci.yml)
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/chell22m/supply-chain-security-a1/badge)](https://scorecard.dev/viewer/?uri=github.com/chell22m/supply-chain-security-a1)
+
 A Python-based utility built to monitor and verify software supply chain artifacts using a Rekor log / transparency ledger framework.
 
 ## Usage
